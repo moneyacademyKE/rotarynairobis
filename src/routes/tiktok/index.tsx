@@ -2,7 +2,7 @@ import { component$ } from "@builder.io/qwik";
 import { routeLoader$ } from "@builder.io/qwik-city";
 import { parseD1PostRows } from "../../domain/specs";
 import { GalleryGrid } from "../../components/GalleryGrid";
-import { dateFromSnippet, parseEventDate } from "../../lib/twitter-parser";
+import { dateFromSnippet, parseEventDate, formatCardDate } from "../../lib/twitter-parser";
 import { getGallery } from "../../lib/gallery";
 
 export const useTikTokData = routeLoader$(async ({ platform }) => {
@@ -42,6 +42,7 @@ export default component$(() => {
       category: "Event Poster",
       account: post.account,
       isUpcoming,
+      eventDate: formatCardDate(parsedDate),
     };
   });
 

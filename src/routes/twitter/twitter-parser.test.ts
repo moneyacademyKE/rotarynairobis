@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { dateFromSnippet, parseEventDate, reformatEventText, extractVenue, formatExtractedDate } from "../../lib/twitter-parser";
+import { dateFromSnippet, parseEventDate, reformatEventText, extractVenue, formatExtractedDate, formatCardDate } from "../../lib/twitter-parser";
 
 describe("Twitter Event Text Parsing & Formatting", () => {
   describe("parseEventDate", () => {
@@ -221,6 +221,11 @@ describe("Twitter Event Text Parsing & Formatting", () => {
       const date = parseEventDate("scheduled for Apr 15 2026", "2026-05-21T12:00:00Z");
       expect(date!.getMonth()).toBe(3); // April
       expect(date!.getDate()).toBe(15);
+    });
+
+    it("should print a card date as weekday, day, month", () => {
+      expect(formatCardDate(new Date(2026, 11, 10))).toBe("Thu 10 Dec");
+      expect(formatCardDate(null)).toBe("");
     });
 
     it("should parse club name starting with rotaryclubof or rotary", () => {

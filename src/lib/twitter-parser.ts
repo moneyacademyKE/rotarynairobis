@@ -130,6 +130,14 @@ export function formatExtractedDate(date: Date | null): string {
   });
 }
 
+// Short form for a card face: "Thu 10 Dec". The long form stays for prose.
+export function formatCardDate(date: Date | null): string {
+  if (!date) return "";
+  const weekday = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][date.getDay()];
+  const month = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][date.getMonth()];
+  return `${weekday} ${date.getDate()} ${month}`;
+}
+
 export function reformatEventText(text: string, account: string, created_at?: string, snippet?: string): string {
   // If snippet is provided and already formatted, return it directly!
   if (snippet) {

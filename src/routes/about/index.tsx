@@ -29,6 +29,13 @@ export default component$(() => {
 
   return (
     <div class="about-page">
+      <nav class="club-pages" aria-label="Club pages">
+        <a href="/foundation/">Foundation</a>
+        <a href="/rcns/">RCNS</a>
+        <a href="/ri-history/">RI History</a>
+        <a href="/birthdays/">Birthdays</a>
+      </nav>
+
       {/* 1. Hero Section */}
       <section class="about-hero">
         <span class="kicker">Rotary International</span>
@@ -650,6 +657,18 @@ const STYLES = `
   flex-direction: column;
   gap: var(--space-lg);
   animation: page-in 0.6s var(--ease-out-expo) both;
+}
+
+.club-pages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  font-size: var(--font-size-sm);
+}
+
+.club-pages a {
+  color: var(--text-secondary);
+  border-bottom: 1px solid var(--border-subtle);
 }
 
 @keyframes page-in {
