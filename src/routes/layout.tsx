@@ -111,7 +111,7 @@ export default component$(() => {
       <div class="sticky-header">
         <header class="app-header">
           <div class="header-brand-row">
-            <a href="/twitter/" class="brand-link">
+            <a href="/tiktok/" class="brand-link">
               <img src="/images/logo.png" alt="Rotary Club of Nairobi South" class="brand-logo" />
             </a>
           </div>
@@ -120,10 +120,10 @@ export default component$(() => {
         <div class="controls-wrapper">
           <nav aria-label="Main navigation" class="category-pills">
             <a 
-              href="/twitter/" 
-              class={["pill-btn", loc.url.pathname.includes('/twitter') ? "active" : ""]}
+              href="/tiktok/" 
+              class={["pill-btn", loc.url.pathname.includes('/tiktok') ? "active" : ""]}
             >
-              Home
+              Events
             </a>
             <a 
               href="/instagram/" 
@@ -132,46 +132,16 @@ export default component$(() => {
               Photos
             </a>
             <a 
-              href="/tiktok/" 
-              class={["pill-btn", loc.url.pathname.includes('/tiktok') ? "active" : ""]}
-            >
-              Events
-            </a>
-            <a 
-              href="/birthdays/" 
-              class={["pill-btn", loc.url.pathname.includes('/birthdays') ? "active" : ""]}
-            >
-              Birthdays
-            </a>
-            <a 
               href="/recaps/" 
               class={["pill-btn", loc.url.pathname.includes('/recaps') ? "active" : ""]}
             >
-              More
+              Recaps
             </a>
             <a 
               href="/about/" 
-              class={["pill-btn", loc.url.pathname.includes('/about') ? "active" : ""]}
+              class={["pill-btn", ["/about", "/foundation", "/rcns", "/ri-history", "/birthdays", "/twitter"].some((p) => loc.url.pathname.includes(p)) ? "active" : ""]}
             >
               About
-            </a>
-            <a 
-              href="/foundation/" 
-              class={["pill-btn", loc.url.pathname.includes('/foundation') ? "active" : ""]}
-            >
-              Foundation
-            </a>
-            <a 
-              href="/rcns/" 
-              class={["pill-btn", loc.url.pathname.includes('/rcns') ? "active" : ""]}
-            >
-              RCNS
-            </a>
-            <a 
-              href="/ri-history/" 
-              class={["pill-btn", loc.url.pathname.includes('/ri-history') ? "active" : ""]}
-            >
-              RI History
             </a>
           </nav>
         </div>

@@ -9,7 +9,7 @@ test.describe('RCNS Club Profile Page E2E Verification', () => {
 
   test('Page header should highlight the RCNS pill as active', async ({ page }) => {
     const activePill = page.locator('.pill-btn.active');
-    await expect(activePill).toContainText('RCNS');
+    await expect(activePill).toContainText('About');
   });
 
   test('Should render the main header and charter badge', async ({ page }) => {

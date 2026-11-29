@@ -9,7 +9,7 @@ test.describe('RI History Page E2E Verification', () => {
 
   test('Page header should highlight the RI History pill as active', async ({ page }) => {
     const activePill = page.locator('.pill-btn.active');
-    await expect(activePill).toContainText('RI History');
+    await expect(activePill).toContainText('About');
   });
 
   test('Should render the main header and subtitle', async ({ page }) => {
