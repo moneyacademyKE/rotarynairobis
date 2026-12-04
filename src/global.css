@@ -279,10 +279,11 @@ ul {
    Unified Cinematic Grid & Card Layouts
    ========================================== */
 
-/* Justified mosaic. Each tile's flex basis and growth are proportional to
-   the photo's own aspect ratio (--ratio), so a row ends flush with the
-   container and every photo in that row is the same height at its natural
-   width. Nothing is cropped and nothing is squeezed into a fixed box. */
+/* Justified mosaic. Each tile's flex basis and growth are proportional to the
+   photo's own aspect ratio (--ratio), so a row ends flush with the container
+   and every photo in that row is the same height at its natural width. The
+   tile is a bare image: no border, no padding, no caption box to impose a
+   shape of its own. */
 .gallery-mosaic {
   max-width: var(--max-width);
   margin: 0 auto;
@@ -298,114 +299,44 @@ ul {
   align-items: flex-start;
 }
 
-.mosaic-row .prompt-card {
+.mosaic-tile {
+  position: relative;
   flex: var(--ratio, 0.75) 1 calc(var(--ratio, 0.75) * 15rem);
   min-width: 0;
-  width: auto;
+  /* The image is the only content, so the tile's height is the image's. */
+  line-height: 0;
 }
 
-/* Cinematic card styling */
-.prompt-card {
-  display: flex;
-  flex-direction: column;
-  padding: 0;
-  background-color: var(--bg-panel);
-  border-radius: 16px;
-  border: 1px solid var(--border-subtle);
-  overflow: hidden;
-  position: relative;
-  text-align: left;
-  font: inherit;
-  color: inherit;
-  cursor: pointer;
+/* A short final row keeps the size of the row above it instead of growing to
+   fill the width. */
+.mosaic-row.last .mosaic-tile {
+  flex-grow: 0;
+}
+
+.mosaic-img {
+  display: block;
   width: 100%;
+  height: auto;
 }
 
-.prompt-card:hover {
-  transform: translateY(-4px);
-  border-color: var(--border-focus);
-}
-
-.prompt-card.upcoming {
-  border-color: oklch(76% 0.11 70 / 0.7);
-}
-
-/* Upcoming badge — top-left corner */
-.upcoming-badge {
+/* Date chip. An overlay only: it never contributes to the tile's height. */
+.mosaic-date {
   position: absolute;
-  top: 10px;
-  left: 10px;
-  z-index: 10;
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 3px 10px 3px 7px;
+  top: 8px;
+  left: 8px;
+  padding: 2px 9px;
   border-radius: 99px;
   background: oklch(10% 0.02 70 / 0.82);
   border: 1px solid oklch(76% 0.11 70 / 0.5);
   font-size: 0.7rem;
   font-weight: 700;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
   color: oklch(81% 0.13 70);
   backdrop-filter: blur(8px);
   pointer-events: none;
   user-select: none;
-}
-
-.card-date {
-  font-weight: 600;
-  letter-spacing: 0;
-  text-transform: none;
-}
-
-
-/* Aspect ratio media wrapper. The image keeps its intrinsic height at the
-   tile width the mosaic gave it, so nothing is cropped or squashed. */
-.card-media-wrapper {
-  position: relative;
-  width: 100%;
-  flex: 0 0 auto;
-  background: var(--bg-obsidian);
-  border-bottom: 1px solid var(--border-subtle);
-}
-
-.card-media-img {
-  width: 100%;
-  height: auto;
-  object-fit: cover;
-  object-position: center top;
-  display: block;
-}
-
-
-
-.card-face-caption {
-  margin: 0;
-  padding: var(--space-sm);
-  font-size: var(--font-size-sm);
-  line-height: 1.35;
-  color: var(--text-primary);
-  flex: 0 0 auto;
-}
-
-.mosaic-row .card-media-wrapper {
-  aspect-ratio: var(--ratio, 0.75);
-}
-
-.mosaic-row .card-media-img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-/* Captions are one clamped line so every tile in a row ends together. */
-.mosaic-row .card-face-caption {
-  display: -webkit-box;
-  -webkit-line-clamp: 1;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-  height: calc(1.35em + 2 * var(--space-sm));
+  line-height: 1.4;
 }
 
 /* Card details styling */
@@ -771,96 +702,6 @@ ul {
   transform: scale(0.95);
 }
 
-/* Instagram & Gallery Grid Hover Overlay Styles */
-.gallery-container .prompt-card,
-.instagram-profile .prompt-card {
-  position: relative;
-  overflow: hidden;
-  transition: transform var(--transition-smooth), border-color var(--transition-fast), box-shadow var(--transition-fast);
-}
-
-.gallery-container .prompt-card:hover,
-.instagram-profile .prompt-card:hover {
-  transform: translateY(-4px);
-  border-color: var(--accent-primary);
-  box-shadow: var(--shadow-gallery-hover);
-}
-
-.card-hover-overlay {
-  position: absolute;
-  inset: 0;
-  background: var(--overlay-gradient-deep);
-  opacity: 0;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-start;
-  padding: var(--space-sm);
-  transition: opacity 0.3s ease;
-  pointer-events: auto; /* Allow hover scroll wheel interactions */
-  overflow-y: auto;
-  scrollbar-width: none;
-}
-
-.card-hover-overlay::-webkit-scrollbar {
-  display: none;
-}
-
-.prompt-card:hover .card-hover-overlay {
-  opacity: 1;
-  backdrop-filter: blur(3px);
-}
-
-.overlay-content {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  transform: translateY(10px);
-  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-  margin-top: auto; /* Push content to bottom when small, scrollable when large */
-}
-
-.prompt-card:hover .overlay-content {
-  transform: translateY(0);
-}
-
-.overlay-badge {
-  align-self: flex-start;
-  font-size: var(--font-size-xs);
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  background: var(--accent-primary);
-  color: var(--bg-obsidian);
-  padding: 2px 6px;
-  border-radius: 4px;
-}
-
-.overlay-caption {
-  font-size: var(--font-size-sm);
-  color: var(--text-primary);
-  line-height: 1.3;
-  margin: 0;
-  font-weight: 500;
-  white-space: pre-wrap; /* Preserve line breaks */
-  word-break: break-word; /* Prevent long word overflow */
-}
-
-.overlay-tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-  margin-top: 4px;
-}
-
-.overlay-tags .tag-pill {
-  font-size: 10px;
-  font-weight: 600;
-  background: var(--tag-pill-bg);
-  color: var(--text-secondary);
-  border: 1px solid var(--tag-pill-border);
-  padding: 1px 5px;
-  border-radius: 3px;
-}
 
 /* Drawer panel gets glassmorphism (functional — overlays scrolling content) */
 /* Cards do NOT get backdrop-filter — it creates 50+ compositing layers in grids */
