@@ -10,9 +10,12 @@ import {
   eatClock,
   plainText,
   announce,
+  recoverAfterFailure,
   sendReceipt,
+  RE_ESCALATE_EVERY,
   type ReceiptDeps,
   type ReceiptTarget,
+  type EscalationState,
 } from "./poll-receipt";
 import type { TickReport } from "./tick";
 
@@ -119,6 +122,68 @@ describe("announce", () => {
     await announce(target, "a\nb", deps);
     expect(escalated[0]).toBe("a\nb");
     expect(plainText("<b>x</b> y")).toBe("x y");
+  });
+
+  it("escalates the first failure of a streak and suppresses the repeats", async () => {
+    const state: EscalationState = { failures: 0 };
+    const first = capturingDeps("network down");
+    await announce(target, "receipt", first.deps, state);
+    expect(first.escalated).toEqual(["receipt"]);
+
+    const repeat = capturingDeps("network down");
+    await announce(target, "receipt", repeat.deps, state);
+    expect(repeat.escalated).toEqual([]);
+    expect(repeat.notes.join(" ")).toContain("suppressed");
+  });
+
+  it("re-escalates every Nth consecutive failure as a heartbeat", async () => {
+    const state: EscalationState = { failures: 0 };
+    const escalations: number[] = [];
+    for (let i = 1; i <= RE_ESCALATE_EVERY + 1; i++) {
+      const cap = capturingDeps("down");
+      await announce(target, "receipt", cap.deps, state);
+      if (cap.escalated.length > 0) escalations.push(i);
+    }
+    expect(escalations).toEqual([1, RE_ESCALATE_EVERY + 1]);
+  });
+
+  it("resets the streak once a send succeeds", async () => {
+    const state: EscalationState = { failures: 4 };
+    const ok = capturingDeps();
+    await announce(target, "receipt", ok.deps, state);
+    expect(state.failures).toBe(0);
+
+    const next = capturingDeps("down");
+    await announce(target, "receipt", next.deps, state);
+    expect(next.escalated).toEqual(["receipt"]);
+  });
+});
+
+describe("recoverAfterFailure", () => {
+  it("announces the first quiet tick after a failure streak", async () => {
+    const state: EscalationState = { failures: 3 };
+    const { deps, notes, escalated } = capturingDeps();
+    await recoverAfterFailure(target, state, deps);
+    expect(escalated).toEqual([]);
+    expect(notes[0]).toContain("[receipt] posted");
+    expect(notes[0]).toContain("recovered after 3 failed ticks");
+    expect(state.failures).toBe(0);
+  });
+
+  it("escalates the recovery line when even the recovery send fails", async () => {
+    const state: EscalationState = { failures: 2 };
+    const { deps, escalated } = capturingDeps("still down");
+    await recoverAfterFailure(target, state, deps);
+    expect(escalated).toHaveLength(1);
+    expect(escalated[0]).toContain("recovered after 2 failed ticks");
+  });
+
+  it("stays silent on a quiet tick when nothing was failing", async () => {
+    const state: EscalationState = { failures: 0 };
+    const { deps, escalated, notes } = capturingDeps();
+    await recoverAfterFailure(target, state, deps);
+    expect(escalated).toEqual([]);
+    expect(notes).toEqual([]);
   });
 });
 

@@ -52,6 +52,9 @@ RCNS_RECEIPT_TOKEN="$(awk '
 export RCNS_RECEIPT_TOKEN
 export RCNS_RECEIPT_CHAT_ID="-1004427473737"
 export RCNS_RECEIPT_THREAD_ID="6322"
+# Escalation memory: consecutive failed receipts are one incident, not one
+# agent session per tick. Kept in $STATE, outside the repo.
+export RCNS_STATE_DIR="$STATE"
 
 if [ ! -d "$REPO" ]; then
     log "no repo at $REPO"

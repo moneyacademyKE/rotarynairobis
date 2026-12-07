@@ -42,6 +42,37 @@ export interface ReceiptDeps {
   escalate: (text: string) => void;
 }
 
+/**
+ * Memory of consecutive failed receipts, shared across ticks through a file.
+ * A DNS blip lasting an hour is one outage, not thirteen emergencies — without
+ * this, every failed tick wakes its own LLM session.
+ */
+export interface EscalationState {
+  failures: number;
+}
+
+/** Re-escalate every Nth consecutive failure so a long outage still has a heartbeat. */
+export const RE_ESCALATE_EVERY = 5;
+
+export function emptyState(): EscalationState {
+  return { failures: 0 };
+}
+
+/** Read persisted state; a missing or corrupt file means "no streak", which is safe. */
+export async function readState(path: string): Promise<EscalationState> {
+  try {
+    const parsed = JSON.parse(await Bun.file(path).text()) as Partial<EscalationState>;
+    const failures = Number(parsed.failures);
+    return { failures: Number.isFinite(failures) && failures > 0 ? Math.floor(failures) : 0 };
+  } catch {
+    return emptyState();
+  }
+}
+
+export async function writeState(path: string, state: EscalationState): Promise<void> {
+  await Bun.write(path, JSON.stringify(state));
+}
+
 const EAT_ZONE = "Africa/Nairobi";
 
 function esc(s: string): string {
@@ -147,20 +178,51 @@ export function plainText(html: string): string {
  * Post the receipt. If the direct send fails (network, bot blocked), hand the
  * text to trigger_cmd so the cron agent can still narrate it — degraded, but
  * not silent.
+ *
+ * `state` is the memory across ticks. A failure escalates on onset and then
+ * every RE_ESCALATE_EVERY-th repeat, so an hour-long outage is one incident
+ * with a heartbeat instead of a session per tick. A successful send resets it.
+ * Without state (the tests' direct calls) every failure escalates, as before.
  */
 export async function announce(
   target: ReceiptTarget,
   html: string,
   deps: ReceiptDeps,
+  state?: EscalationState,
 ): Promise<void> {
   try {
     await deps.send(target, html);
     deps.note(`[receipt] posted: ${plainText(html).replace(/\n/g, " | ")}`);
+    if (state) state.failures = 0;
   } catch (e: unknown) {
     const msg = (e as Error)?.message ?? String(e);
-    deps.note(`[receipt] direct send failed: ${msg}`);
-    deps.escalate(plainText(html));
+    const count = state ? ++state.failures : 1;
+    if (count === 1 || count % RE_ESCALATE_EVERY === 1) {
+      deps.note(`[receipt] direct send failed: ${msg}`);
+      deps.escalate(plainText(html));
+    } else {
+      deps.note(`[receipt] direct send failed (streak ${count}, escalation suppressed): ${msg}`);
+    }
   }
+}
+
+/**
+ * A quiet tick after a failure streak is itself news: the outage ended. One
+ * line, then the memory clears. A quiet tick with no streak stays silent.
+ */
+export async function recoverAfterFailure(
+  target: ReceiptTarget,
+  state: EscalationState,
+  deps: ReceiptDeps,
+): Promise<void> {
+  if (state.failures === 0) return;
+  const streak = state.failures;
+  state.failures = 0;
+  await announce(
+    target,
+    `✅ <b>rcns-local-poll</b> · <b>${eatClock(new Date().toISOString())}</b>\nrecovered after ${streak} failed tick${streak === 1 ? "" : "s"}`,
+    deps,
+  );
 }
 
 if (import.meta.main) {
@@ -170,6 +232,13 @@ if (import.meta.main) {
     threadId: process.env.RCNS_RECEIPT_THREAD_ID,
   };
   const deps = realDeps();
+  // The launcher sets RCNS_STATE_DIR (outside the repo); without it the run is
+  // stateless and every failure escalates, as it did before the dedup existed.
+  const statePath = process.env.RCNS_STATE_DIR
+    ? `${process.env.RCNS_STATE_DIR.replace(/\/$/, "")}/escalation.state`
+    : "";
+  const state = statePath ? await readState(statePath) : emptyState();
+  const persist = () => (statePath ? writeState(statePath, state) : Promise.resolve());
 
   let report: TickReport;
   try {
@@ -177,14 +246,18 @@ if (import.meta.main) {
   } catch (e: unknown) {
     // The tick itself blew up: that is always worth a line, however it lands.
     const msg = (e as Error)?.message ?? String(e);
-    await announce(target, `⛔ <b>rcns-local-poll</b> · <b>${eatClock(new Date().toISOString())}</b>\n🚫 tick crashed: ${esc(msg)}`, deps);
+    await announce(target, `⛔ <b>rcns-local-poll</b> · <b>${eatClock(new Date().toISOString())}</b>\n🚫 tick crashed: ${esc(msg)}`, deps, state);
+    await persist();
     process.exit(0);
   }
 
   const html = renderReceipt(report);
   if (!html) {
     deps.note("[receipt] quiet tick, nothing to post");
+    await recoverAfterFailure(target, state, deps);
+    await persist();
     process.exit(0);
   }
-  await announce(target, html, deps);
+  await announce(target, html, deps, state);
+  await persist();
 }
