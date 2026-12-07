@@ -34,8 +34,8 @@
     "qwik": "qwik"
   },
   "devDependencies": {
-    "@builder.io/qwik": "^1.20.4",
-    "@builder.io/qwik-city": "^1.20.4",
+    "@builder.io/qwik": "^1.20.5",
+    "@builder.io/qwik-city": "^1.20.5",
     "@cloudflare/workers-types": "^4.20260702.1",
     "@eslint/js": "^9.39.5",
     "@playwright/test": "^1.65.2",
@@ -44,7 +44,7 @@
     "@types/node": "20.19.0",
     "drizzle-kit": "^0.31.11",
     "eslint": "9.32.0",
-    "eslint-plugin-qwik": "^1.20.4",
+    "eslint-plugin-qwik": "^1.20.5",
     "globals": "16.4.0",
     "prettier": "3.6.2",
     "typescript": "5.4.5",
@@ -54,7 +54,7 @@
     "vite": "7.3.1",
     "vite-tsconfig-paths": "^4.2.1",
     "vitest": "^2.0.0",
-    "wrangler": "^4.171.0"
+    "wrangler": "^4.171.1"
   },
   "dependencies": {
     "@google/generative-ai": "^0.24.1",
