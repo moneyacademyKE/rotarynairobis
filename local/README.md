@@ -132,6 +132,12 @@ Shape of the runner:
 - Escalation path: if the direct Bot API send fails, the receipt text goes to
   stdout so the cron agent can post it — degraded, not silent. The agent's
   prompt is a one-message relay with an explicit "never re-run the tick".
+- Escalation memory (#43): consecutive failed sends are one incident, not one
+  agent session per tick. The streak count lives in
+  `$RCNS_STATE_DIR/escalation.state`; it escalates on onset, re-escalates every
+  fifth repeat as a heartbeat, resets on the first successful send, and the
+  first quiet tick after a streak posts one recovery line. A missing state
+  directory degrades to the old per-tick behavior.
 - Secrets: the site token and classifier keys come from the 600-perm
   `.env.sh`; the receipt token is read from `keys.toml` at run time by the
   launcher. Nothing here echoes a value, and no key lives in this repo.
