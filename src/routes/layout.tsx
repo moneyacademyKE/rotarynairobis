@@ -1,5 +1,6 @@
 import { component$, Slot, createContextId, useContextProvider, useStore } from "@builder.io/qwik";
 import { routeLoader$, useLocation } from "@builder.io/qwik-city";
+import { FOOTER_LINKS, isActivePath } from "../lib/site-nav";
 
 /**
  * Linkify URLs and hashtags within text content.
@@ -209,6 +210,25 @@ export default component$(() => {
           </div>
         </div>
       </div>
+
+      {/* Fixed footer menu: the pages that left the header nav in #37 */}
+      <footer class="site-footer">
+        <nav aria-label="Club pages" class="footer-nav">
+          {FOOTER_LINKS.map((link) => {
+            const active = isActivePath(loc.url.pathname, link.href);
+            return (
+              <a
+                key={link.href}
+                href={link.href}
+                class={["footer-link", active ? "active" : ""]}
+                aria-current={active ? "page" : undefined}
+              >
+                {link.label}
+              </a>
+            );
+          })}
+        </nav>
+      </footer>
     </div>
   );
 });
