@@ -21,10 +21,10 @@ test.describe('RCNS About Page E2E Verification', () => {
   });
 
   test('Should render the Rotary Numbers section with cards', async ({ page }) => {
-    const numCards = page.locator('.number-card');
+    const numCards = page.locator('.stat-primary-value, .stat-secondary-value');
     await expect(numCards).toHaveCount(7);
 
-    const firstVal = await numCards.nth(0).locator('.num-value').innerText();
+    const firstVal = await numCards.nth(0).innerText();
     expect(firstVal).toBe('1.2M');
   });
 
