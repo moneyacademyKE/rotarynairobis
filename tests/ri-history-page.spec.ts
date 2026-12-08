@@ -46,8 +46,8 @@ test.describe('RI History Page E2E Verification', () => {
     const logoWidth = await logoImg.evaluate((img: HTMLImageElement) => img.naturalWidth);
     expect(logoWidth).toBeGreaterThan(0);
 
-    // 2. Object of Rotary / Four-Way Test Banners Sidebar Image
-    const bannersImg = page.locator('.banners-sidebar-img');
+    // 2. Object of Rotary / Four-Way Test Banners Image
+    const bannersImg = page.locator('.banners-full-img');
     await expect(bannersImg).toBeVisible();
     const bannersWidth = await bannersImg.evaluate((img: HTMLImageElement) => img.naturalWidth);
     expect(bannersWidth).toBeGreaterThan(0);
